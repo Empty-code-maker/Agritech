@@ -11,6 +11,7 @@ import com.agritech.simulation.SimuladorSensor;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -26,6 +27,7 @@ import java.util.Optional;
 /** Controlador de la pantalla mínima de riego simulado. */
 public class RiegoController {
 
+    private final int idHuerto;
     private final RiegoService servicioRiego;
     private final PlantasService servicioPlantas;
     private final MedidasService servicioMedidas;
@@ -59,9 +61,10 @@ public class RiegoController {
     @FXML
     private Button botonQuitarAviso;
 
-    public RiegoController(RiegoService servicioRiego, PlantasService servicioPlantas,
+    public RiegoController(int idHuerto, RiegoService servicioRiego, PlantasService servicioPlantas,
                                 MedidasService servicioMedidas, AlertasService servicioAlertas,
                                 SimuladorSensor simulador) {
+        this.idHuerto = idHuerto;
         this.servicioRiego = servicioRiego;
         this.servicioPlantas = servicioPlantas;
         this.servicioMedidas = servicioMedidas;
@@ -71,20 +74,29 @@ public class RiegoController {
 
     public void inicializarPantalla() {
         try {
-            mostrarEstado(servicioRiego.obtenerEstadoActual());
-            refrescarPlantas(-1);
-
+            mostrarEstado(servicioRiego.obtenerEstadoPorHuerto(idHuerto));
         } catch (SQLException excepcion) {
             etiquetaEstado.setText("No se pudo leer el estado");
             botonAlternar.setDisable(true);
             mostrarError("No se pudo cargar el estado del riego.", excepcion);
         }
+        refrescarPlantas(-1);
+    }
+
+    public void vincularResumen(Label cantidadPlantas, Label estadoRiego) {
+        cantidadPlantas.textProperty().bind(Bindings.size(selectorPlantas.getItems()).asString());
+        estadoRiego.textProperty().bind(etiquetaEstado.textProperty());
+    }
+
+    public void vincularMonitorizacion(MonitorizacionController monitorizacion) {
+        monitorizacion.vincular(selectorPlantas, etiquetaUmbral, etiquetaHumedad, etiquetaAviso,
+                panelAviso.visibleProperty());
     }
 
     @FXML
     private void alternarRiego() {
         try {
-            mostrarEstado(servicioRiego.alternarEstado());
+            mostrarEstado(servicioRiego.alternarEstadoPorHuerto(idHuerto));
 
         } catch (SQLException excepcion) {
             mostrarError("No se pudo guardar el cambio de estado.", excepcion);

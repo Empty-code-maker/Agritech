@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.ToggleButton?>
@@ -11,7 +12,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:id="panelHuerto">
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:id="panelHuerto" stylesheets="@../css/navegacion.css">
     <fx:define>
         <ToggleGroup fx:id="menuSecciones"/>
         <TabPane fx:id="pestanasHuerto" tabClosingPolicy="UNAVAILABLE">
@@ -23,11 +24,12 @@
     </fx:define>
     <top>
         <HBox alignment="CENTER_LEFT" spacing="18" styleClass="barra-superior">
-            <Label text="AgriTech · Mi huerto" styleClass="logo"/>
+            <Label text="AgriTech" styleClass="logo"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label text="Sistema local" styleClass="estado-sistema"/>
             <Label fx:id="etiquetaUsuario" minWidth="0" maxWidth="180"/>
             <Button fx:id="botonInformes" text="Informes" onAction="#abrirInformes" styleClass="boton-menu"/>
+            <MenuButton fx:id="selectorHuertos" minWidth="70" maxWidth="180" styleClass="selector-huertos"/>
             <Button fx:id="botonSalir" text="Cerrar sesión" onAction="#cerrarSesion" styleClass="boton-secundario"/>
         </HBox>
     </top>
