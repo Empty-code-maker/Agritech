@@ -1,10 +1,14 @@
 package com.agritech.controllers;
 
+import com.agritech.models.Huerto;
+import com.agritech.repositories.sqlite.SQLitePlantasDelHuertoRepository;
 import com.agritech.services.AlertasService;
+import com.agritech.services.AutenticacionService;
+import com.agritech.services.GestionHuertosLocales;
 import com.agritech.services.MedidasService;
 import com.agritech.services.PlantasService;
 import com.agritech.services.RiegoService;
-import com.agritech.services.AutenticacionService;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -16,26 +20,41 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.List;
 
 /** Mantiene el menú de la portada mientras cambia el contenido de las páginas públicas. */
 public class VentanaPrincipalController {
-    private final PlantasService servicioPlantas;
+
+    private final GestionHuertosLocales gestionHuertos;
     private final MedidasService servicioMedidas;
     private final AlertasService servicioAlertas;
     private final RiegoService servicioRiego;
     private final AutenticacionService servicioAutenticacion;
+
     private PanelController controladorPanel;
     private AccesoController controladorAcceso;
-    private Parent panel;
-    @FXML private HBox barraPortada;
-    @FXML private StackPane contentHost;
-    @FXML private BorderPane homeView;
+    private String nombreSesion;
 
-    public VentanaPrincipalController(PlantasService servicioPlantas,
-            MedidasService servicioMedidas, AlertasService servicioAlertas,
-            RiegoService servicioRiego, AutenticacionService servicioAutenticacion) {
-        this.servicioPlantas = servicioPlantas;
+    @FXML
+    private HBox barraPortada;
+
+    @FXML
+    private StackPane contentHost;
+
+    @FXML
+    private BorderPane homeView;
+
+    public VentanaPrincipalController(
+            GestionHuertosLocales gestionHuertos,
+            MedidasService servicioMedidas,
+            AlertasService servicioAlertas,
+            RiegoService servicioRiego,
+            AutenticacionService servicioAutenticacion) {
+
+        this.gestionHuertos = gestionHuertos;
         this.servicioMedidas = servicioMedidas;
         this.servicioAlertas = servicioAlertas;
         this.servicioRiego = servicioRiego;
@@ -54,7 +73,7 @@ public class VentanaPrincipalController {
     private void mostrarFuncionamiento() {
         mostrarInformacion("Cómo funciona", "Cómo funciona AgriTech",
                 "1. Inicia sesión con tu nombre y contraseña para abrir la ventana principal.",
-                "2. Selecciona Mis plantas en el menú lateral para añadir plantas "
+                "2. Abre un huerto y selecciona Mis plantas en el menú lateral para añadir plantas "
                         + "y configurar su humedad mínima.",
                 "3. Abre la pestaña Riego para consultar las lecturas simuladas, "
                         + "ver los avisos y activar o desactivar el riego simulado.");
@@ -96,7 +115,7 @@ public class VentanaPrincipalController {
 
             AccesoController nuevoAcceso = new AccesoController(
                     servicioAutenticacion,
-                    this::abrirPanel,
+                    this::iniciarSesion,
                     this::abrirRegistro);
 
             cargador.setController(nuevoAcceso);
@@ -108,6 +127,57 @@ public class VentanaPrincipalController {
 
         } catch (IOException excepcion) {
             mostrarError("No se pudo abrir el inicio de sesión.", excepcion);
+        }
+    }
+
+    private void iniciarSesion(String nombre) {
+        nombreSesion = nombre;
+        mostrarHuertos();
+    }
+
+    private void mostrarHuertos() {
+        try {
+            List<Huerto> huertos = gestionHuertos.listar();
+            HuertosController controlador = new HuertosController(gestionHuertos, this::abrirHuerto, this::cerrarSesion);
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/fxml/huertos.fxml"));
+            cargador.setController(controlador);
+            Parent vista = cargador.load();
+            controlador.inicializarPantalla(nombreSesion, huertos);
+            mostrarPantallaSesion(vista, null);
+        } catch (IOException | SQLException excepcion) {
+            mostrarError("No se pudieron abrir Mis huertos.", excepcion);
+        }
+    }
+
+    private void abrirHuerto(Huerto huerto) {
+        PlantasService servicioPlantas = new PlantasService(
+                new SQLitePlantasDelHuertoRepository(huerto.obtenerId()));
+
+        PanelController nuevoControlador = new PanelController(
+                huerto,
+                servicioPlantas,
+                servicioMedidas,
+                servicioAlertas,
+                servicioRiego,
+                this::cerrarSesion,
+                this::abrirInformes,
+                this::mostrarHuertos,
+                this::abrirHuerto);
+
+        try {
+            List<Huerto> huertos = gestionHuertos.listar();
+
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/fxml/panel.fxml"));
+            cargador.setController(nuevoControlador);
+
+            Parent nuevoPanel = cargador.load();
+
+            nuevoControlador.inicializarPantalla(nombreSesion, huertos);
+            mostrarPantallaSesion(nuevoPanel, nuevoControlador);
+            nuevoControlador.iniciarSimulacion();
+
+        } catch (IOException | SQLException excepcion) {
+            mostrarError("No se pudo abrir el panel del huerto.", excepcion);
         }
     }
 
@@ -142,24 +212,12 @@ public class VentanaPrincipalController {
         abrirLogin();
     }
 
-    private void abrirPanel(String nombre) {
-        PanelController nuevoControlador = new PanelController(nombre, servicioPlantas,
-                servicioMedidas, servicioAlertas, servicioRiego,
-                this::cerrarSesion, this::abrirInformes);
-        try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/fxml/panel.fxml"));
-            cargador.setController(nuevoControlador);
-            Parent nuevoPanel = cargador.load();
-            nuevoControlador.inicializarPantalla();
-            controladorPanel = nuevoControlador;
-            panel = nuevoPanel;
-            limpiarAcceso();
-            mostrarBarraPortada(false);
-            contentHost.getChildren().setAll(panel);
-        } catch (IOException excepcion) {
-            nuevoControlador.detenerSimulacion();
-            mostrarError("No se pudo abrir el panel del huerto.", excepcion);
-        }
+    private void mostrarPantallaSesion(Parent vista, PanelController nuevoControlador) {
+        detenerPanel();
+        controladorPanel = nuevoControlador;
+        limpiarAcceso();
+        mostrarBarraPortada(false);
+        contentHost.getChildren().setAll(vista);
     }
 
     @FXML
@@ -193,12 +251,16 @@ public class VentanaPrincipalController {
     }
 
     public void cerrarSesion() {
+        detenerPanel();
+        nombreSesion = null;
+        mostrarInicio();
+    }
+
+    private void detenerPanel() {
         if (controladorPanel != null) {
             controladorPanel.detenerSimulacion();
             controladorPanel = null;
-            panel = null;
         }
-        mostrarInicio();
     }
 
     private void mostrarInformacion(String opcion, String titulo, String... parrafos) {
@@ -245,7 +307,7 @@ public class VentanaPrincipalController {
         }
     }
 
-    private void mostrarError(String mensaje, IOException excepcion) {
+    private void mostrarError(String mensaje, Exception excepcion) {
         Alert alerta = new Alert(Alert.AlertType.ERROR);
         alerta.initOwner(contentHost.getScene().getWindow());
         alerta.setTitle("No se pudo abrir la pantalla");

@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Vista del panel principal. -->
-<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<StackPane xmlns:fx="http://javafx.com/fxml/1" fx:id="vistaDashboard" styleClass="vista-vacia"/>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:id="vistaDashboard" spacing="16" styleClass="tarjeta-huerto">
+    <VBox spacing="4">
+        <Label fx:id="nombreHuerto" wrapText="true" styleClass="titulo-tarjeta-huerto"/>
+        <Label fx:id="detallesHuerto" wrapText="true"/>
+    </VBox>
+    <HBox spacing="12">
+        <VBox spacing="4" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="dato-huerto">
+            <Label text="Plantas"/>
+            <Label fx:id="cantidadPlantas" styleClass="valor-huerto"/>
+        </VBox>
+        <VBox spacing="4" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="dato-huerto">
+            <Label text="Riego"/>
+            <Label fx:id="estadoRiego" wrapText="true" styleClass="valor-huerto"/>
+        </VBox>
+    </HBox>
+</VBox>

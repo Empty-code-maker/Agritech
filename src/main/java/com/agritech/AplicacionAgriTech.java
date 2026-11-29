@@ -1,15 +1,21 @@
 package com.agritech;
 
+import java.io.IOException;
+import java.sql.SQLException;
+
 import com.agritech.controllers.VentanaPrincipalController;
+import com.agritech.repositories.sqlite.ConexionSQLite;
 import com.agritech.repositories.sqlite.SQLiteAlertasRepository;
+import com.agritech.repositories.sqlite.SQLiteHuertosRepository;
 import com.agritech.repositories.sqlite.SQLiteMedidasRepository;
-import com.agritech.repositories.sqlite.SQLitePlantasRepository;
 import com.agritech.repositories.sqlite.SQLiteRiegoRepository;
 import com.agritech.services.AlertasService;
+import com.agritech.services.GestionHuertosLocales;
+import com.agritech.services.HuertosService;
 import com.agritech.services.MedidasService;
-import com.agritech.services.PlantasService;
 import com.agritech.services.RiegoService;
-import com.agritech.utils.InicializadorBaseDatos;
+import com.agritech.utils.BaseDatosHuertos;
+
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -18,9 +24,6 @@ import javafx.stage.Stage;
 import com.agritech.repositories.sqlite.SQLiteUsuarioRepository;
 import com.agritech.services.AutenticacionService;
 
-import java.io.IOException;
-import java.sql.SQLException;
-
 /** Inicia la portada y conecta las pantallas de la aplicación. */
 public class AplicacionAgriTech extends Application {
 
@@ -28,13 +31,13 @@ public class AplicacionAgriTech extends Application {
 
     @Override
     public void start(Stage escenario) throws IOException, SQLException {
-        InicializadorBaseDatos.inicializar();
+        BaseDatosHuertos.inicializar();
 
         AutenticacionService servicioAutenticacion =
                 new AutenticacionService(new SQLiteUsuarioRepository());
 
         controlador = new VentanaPrincipalController(
-                new PlantasService(new SQLitePlantasRepository()),
+                new GestionHuertosLocales(new HuertosService(new SQLiteHuertosRepository())),
                 new MedidasService(new SQLiteMedidasRepository()),
                 new AlertasService(new SQLiteAlertasRepository()),
                 new RiegoService(new SQLiteRiegoRepository()),
@@ -59,12 +62,12 @@ public class AplicacionAgriTech extends Application {
         }
     }
 
-    public static void main(String[] argumentos) throws SQLException {
+    public static void main(String[] argumentos) throws IOException, SQLException {
         if (argumentos.length == 1 && "--inicializar-bd".equals(argumentos[0])) {
-            InicializadorBaseDatos.inicializar();
+            BaseDatosHuertos.inicializar();
             System.out.println("Base de datos SQLite inicializada en: "
-                    + System.getProperty("user.dir") + "/datos/agritech.db");
-            return;
+                    + ConexionSQLite.obtenerArchivoBaseDatos().getAbsolutePath());
+             return;
         }
         launch(argumentos);
     }

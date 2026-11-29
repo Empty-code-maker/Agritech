@@ -4,6 +4,7 @@ import com.agritech.models.Medida;
 import com.agritech.repositories.MedidasRepository;
 
 import java.sql.SQLException;
+import java.util.List;
 
 /** Valida y persiste las lecturas simuladas. */
 public class MedidasService {
@@ -12,6 +13,10 @@ public class MedidasService {
 
     public MedidasService(MedidasRepository repositorioMedidas) {
         this.repositorioMedidas = repositorioMedidas;
+    }
+
+    public List<Medida> listarPorHuerto(int idHuerto) throws SQLException {
+        return repositorioMedidas.listarPorHuerto(idHuerto);
     }
 
     public Medida registrar(Medida medida) throws SQLException {
