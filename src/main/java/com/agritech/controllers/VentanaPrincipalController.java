@@ -4,6 +4,7 @@ import com.agritech.services.AlertasService;
 import com.agritech.services.MedidasService;
 import com.agritech.services.PlantasService;
 import com.agritech.services.RiegoService;
+import com.agritech.services.AutenticacionService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -23,6 +24,7 @@ public class VentanaPrincipalController {
     private final MedidasService servicioMedidas;
     private final AlertasService servicioAlertas;
     private final RiegoService servicioRiego;
+    private final AutenticacionService servicioAutenticacion;
     private PanelController controladorPanel;
     private AccesoController controladorAcceso;
     private Parent panel;
@@ -32,11 +34,12 @@ public class VentanaPrincipalController {
 
     public VentanaPrincipalController(PlantasService servicioPlantas,
             MedidasService servicioMedidas, AlertasService servicioAlertas,
-            RiegoService servicioRiego) {
+            RiegoService servicioRiego, AutenticacionService servicioAutenticacion) {
         this.servicioPlantas = servicioPlantas;
         this.servicioMedidas = servicioMedidas;
         this.servicioAlertas = servicioAlertas;
         this.servicioRiego = servicioRiego;
+        this.servicioAutenticacion = servicioAutenticacion;
     }
 
     @FXML
@@ -90,15 +93,53 @@ public class VentanaPrincipalController {
     private void abrirLogin() {
         try {
             FXMLLoader cargador = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
-            AccesoController nuevoAcceso = new AccesoController(this::abrirPanel);
+
+            AccesoController nuevoAcceso = new AccesoController(
+                    servicioAutenticacion,
+                    this::abrirPanel,
+                    this::abrirRegistro);
+
             cargador.setController(nuevoAcceso);
             Parent acceso = cargador.load();
+
             mostrarPaginaPublica(acceso, "Iniciar sesión");
             controladorAcceso = nuevoAcceso;
             acceso.lookup("#campoNombre").requestFocus();
+
         } catch (IOException excepcion) {
             mostrarError("No se pudo abrir el inicio de sesión.", excepcion);
         }
+    }
+
+    private void abrirRegistro() {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/fxml/registro.fxml"));
+
+            RegistroController nuevoRegistro = new RegistroController(
+                    servicioAutenticacion,
+                    this::abrirLogin,
+                    this::registroCorrecto);
+
+            cargador.setController(nuevoRegistro);
+            Parent registro = cargador.load();
+
+            mostrarPaginaPublica(registro, "Crear una cuenta");
+
+        } catch (IOException excepcion) {
+            mostrarError("No se pudo abrir el registro.", excepcion);
+        }
+    }
+
+    private void registroCorrecto(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+        alerta.initOwner(contentHost.getScene().getWindow());
+        alerta.setTitle("Registro");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+
+        alerta.showAndWait();
+
+        abrirLogin();
     }
 
     private void abrirPanel(String nombre) {

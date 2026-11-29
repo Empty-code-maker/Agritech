@@ -10,6 +10,7 @@ import com.agritech.repositories.UsuarioRepository;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 /**
  * Gestiona la autenticación y la sesión del usuario.
@@ -80,11 +81,11 @@ public class AutenticacionService {
     /**
      * Registra un nuevo usuario.
      */
-    public boolean registrarUsuario(String nombreUsuario, String password) {
+    public ResultadoRegistro registrarUsuario(String nombreUsuario, String password) {
 
         if (nombreUsuario == null || nombreUsuario.trim().isEmpty()
                 || password == null || password.isEmpty()) {
-            return false;
+            return ResultadoRegistro.CAMPOS_INVALIDOS;
         }
 
         String nombre = nombreUsuario.trim();
@@ -94,18 +95,18 @@ public class AutenticacionService {
                 usuarioRepository.buscarPorNombreUsuario(nombre);
 
         if (resultado.isPresent()) {
-            return false;
+            return ResultadoRegistro.USUARIO_EXISTENTE;
         }
 
         // Generamos el hash de la contraseña.
         String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
 
-        Usuario usuario = new Usuario(0, nombre, passwordHash);
+        Usuario usuario = new Usuario(0, nombre, passwordHash, LocalDateTime.now());
 
         // Guardamos el usuario en SQLite.
         usuarioRepository.guardar(usuario);
 
-        return true;
+        return ResultadoRegistro.REGISTRO_CORRECTO;
     }
 
 

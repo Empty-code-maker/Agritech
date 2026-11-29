@@ -25,11 +25,14 @@ class AutenticacionServiceTest {
     @Test
     void registrarUsuarioCorrectamente() {
 
-        boolean resultado = autenticacionService.registrarUsuario(
+        ResultadoRegistro resultado = autenticacionService.registrarUsuario(
                 nombreUsuario, password
         );
 
-        assertTrue(resultado);
+        assertEquals(
+                ResultadoRegistro.REGISTRO_CORRECTO,
+                resultado
+        );
 
         Usuario usuario = repositorio
                 .buscarPorNombreUsuario(nombreUsuario)
@@ -44,11 +47,14 @@ class AutenticacionServiceTest {
 
         autenticacionService.registrarUsuario(nombreUsuario, password);
 
-        boolean resultado = autenticacionService.registrarUsuario(
+        ResultadoRegistro resultado = autenticacionService.registrarUsuario(
                 nombreUsuario, password
         );
 
-        assertFalse(resultado);
+        assertEquals(
+                ResultadoRegistro.USUARIO_EXISTENTE,
+                resultado
+        );
     }
 
     @Test

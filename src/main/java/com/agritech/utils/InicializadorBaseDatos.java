@@ -50,7 +50,8 @@ public final class InicializadorBaseDatos {
         String crearTablaUsuario = "CREATE TABLE IF NOT EXISTS usuario ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "nombre_usuario TEXT NOT NULL COLLATE NOCASE UNIQUE, "
-                + "password_hash TEXT NOT NULL"
+                + "password_hash TEXT NOT NULL, "
+                + "fecha_creacion_usuario TEXT NOT NULL"
                 + ")";
 
         try (Connection conexion = ConexionSQLite.obtenerConexion();

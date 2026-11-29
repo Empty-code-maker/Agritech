@@ -11,13 +11,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 public class SQLiteUsuarioRepository implements UsuarioRepository {
 
     @Override
     public Optional<Usuario> buscarPorNombreUsuario(String nombreUsuario) {
 
-        String sql = "SELECT id, nombre_usuario, password_hash "
+        String sql = "SELECT id, nombre_usuario, password_hash, fecha_creacion_usuario "
                 + "FROM usuario WHERE nombre_usuario = ?";
 
         try (Connection conexion = ConexionSQLite.obtenerConexion();
@@ -29,10 +30,14 @@ public class SQLiteUsuarioRepository implements UsuarioRepository {
 
                 if (resultado.next()) {
 
+                    String fechaTexto = resultado.getString("fecha_creacion_usuario");
+                    LocalDateTime fechaAlta = LocalDateTime.parse(fechaTexto);
+
                     Usuario usuario = new Usuario(
                             resultado.getInt("id"),
                             resultado.getString("nombre_usuario"),
-                            resultado.getString("password_hash")
+                            resultado.getString("password_hash"),
+                            fechaAlta
                     );
 
                     return Optional.of(usuario);
@@ -51,8 +56,8 @@ public class SQLiteUsuarioRepository implements UsuarioRepository {
     @Override
     public void guardar(Usuario usuario) {
 
-        String sql = "INSERT INTO usuario (nombre_usuario, password_hash) "
-                + "VALUES (?, ?)";
+        String sql = "INSERT INTO usuario (nombre_usuario, password_hash, fecha_creacion_usuario) "
+                + "VALUES (?, ?, ?)";
 
         try (Connection conexion = ConexionSQLite.obtenerConexion();
              PreparedStatement sentencia = conexion.prepareStatement(
@@ -60,6 +65,7 @@ public class SQLiteUsuarioRepository implements UsuarioRepository {
 
             sentencia.setString(1, usuario.getNombreUsuario());
             sentencia.setString(2, usuario.getPasswordHash());
+            sentencia.setString(3, usuario.getFechaAlta().toString());
 
             sentencia.executeUpdate();
 
