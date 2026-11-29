@@ -82,3 +82,84 @@
     -fx-font-size: 12px;
     -fx-text-fill: #1b642c;
 }
+
+.selector-huertos {
+    -fx-background-color: #e3f2e6;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-border-color: #b9d8c1;
+    -fx-border-radius: 10;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+}
+
+.selector-huertos:hover, .selector-huertos:showing {
+    -fx-background-color: #d5ebda;
+}
+
+.selector-huertos:focused {
+    -fx-border-color: #27863b;
+}
+
+.selector-huertos > .label {
+    -fx-background-color: transparent;
+    -fx-padding: 7 4 7 12;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b642c;
+}
+
+.selector-huertos > .arrow-button > .arrow {
+    -fx-background-color: #1b642c;
+}
+
+.lista-huertos, .lista-huertos > .viewport {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.tarjeta-huerto {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #e3e9e3;
+    -fx-border-radius: 14;
+    -fx-padding: 18;
+}
+
+.nombre-huerto {
+    -fx-alignment: CENTER_LEFT;
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 4 8 4 0;
+    -fx-cursor: hand;
+}
+
+.nombre-huerto:hover, .nombre-huerto:focused {
+    -fx-background-color: #e3f2e6;
+}
+
+.nombre-huerto, .titulo-tarjeta-huerto {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #24352a;
+}
+
+.dato-huerto {
+    -fx-background-color: #f3f6f1;
+    -fx-background-radius: 10;
+    -fx-padding: 14;
+}
+
+.valor-huerto {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1b642c;
+}
+
+.tabla-huerto {
+    -fx-background-color: white;
+    -fx-border-color: #e3e9e3;
+}
+
+.tabla-huerto .column-header {
+    -fx-background-color: #e3f2e6;
+}

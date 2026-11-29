@@ -5,10 +5,33 @@ import com.agritech.repositories.MedidasRepository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Persiste las lecturas simuladas de humedad. */
 public class SQLiteMedidasRepository implements MedidasRepository {
+
+    @Override
+    public List<Medida> listarPorHuerto(int idHuerto) throws SQLException {
+        String consulta = "SELECT m.id, m.planta_id, m.humedad_suelo, m.fecha_hora "
+                + "FROM medida m JOIN planta p ON p.id = m.planta_id "
+                + "WHERE p.huerto_id = ? ORDER BY m.fecha_hora DESC, m.id DESC";
+        List<Medida> medidas = new ArrayList<>();
+        try (Connection conexion = ConexionSQLite.obtenerConexion();
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            sentencia.setInt(1, idHuerto);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    medidas.add(new Medida(resultado.getLong("id"), resultado.getInt("planta_id"),
+                            resultado.getDouble("humedad_suelo"), LocalDateTime.parse(resultado.getString("fecha_hora"))));
+                }
+            }
+        }
+        return medidas;
+    }
 
     @Override
     public Medida guardar(Medida medida) throws SQLException {
