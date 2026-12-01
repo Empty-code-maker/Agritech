@@ -21,6 +21,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import com.agritech.repositories.sqlite.SQLiteUsuarioRepository;
+import com.agritech.services.AutenticacionService;
 
 /** Inicia la portada y conecta las pantallas de la aplicación. */
 public class AplicacionAgriTech extends Application {
@@ -31,11 +33,15 @@ public class AplicacionAgriTech extends Application {
     public void start(Stage escenario) throws IOException, SQLException {
         BaseDatosHuertos.inicializar();
 
+        AutenticacionService servicioAutenticacion =
+                new AutenticacionService(new SQLiteUsuarioRepository());
+
         controlador = new VentanaPrincipalController(
                 new GestionHuertosLocales(new HuertosService(new SQLiteHuertosRepository())),
                 new MedidasService(new SQLiteMedidasRepository()),
                 new AlertasService(new SQLiteAlertasRepository()),
-                new RiegoService(new SQLiteRiegoRepository()));
+                new RiegoService(new SQLiteRiegoRepository()),
+                servicioAutenticacion);
 
         FXMLLoader cargador = new FXMLLoader(
                 AplicacionAgriTech.class.getResource("/fxml/main.fxml"));

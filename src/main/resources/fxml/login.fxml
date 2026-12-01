@@ -23,5 +23,7 @@
                styleClass="error-acceso"/>
         <Button fx:id="botonEntrar" text="Iniciar sesión" onAction="#entrar"
                 defaultButton="true" maxWidth="Infinity" styleClass="boton-verde"/>
+        <Button fx:id="botonRegistro" text="Crear una cuenta" onAction="#abrirRegistro"
+                maxWidth="Infinity"/>
     </VBox>
 </StackPane>

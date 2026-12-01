@@ -1,7 +1,8 @@
 CREATE TABLE IF NOT EXISTS usuario (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nombre_usuario TEXT NOT NULL COLLATE NOCASE UNIQUE,
-    password_hash TEXT NOT NULL
+    password_hash TEXT NOT NULL,
+    fecha_alta TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS huerto (

@@ -72,18 +72,26 @@ public final class GestionHuertosLocales {
 
     private int crearPropietario() throws SQLException {
         String hash = BCrypt.hashpw(UUID.randomUUID().toString(), BCrypt.gensalt());
-        String sql = "INSERT INTO usuario (nombre_usuario, password_hash) VALUES (?, ?) "
-                + "ON CONFLICT(nombre_usuario) DO NOTHING";
+
+        String sql = "INSERT INTO usuario (nombre_usuario, password_hash, fecha_alta) "
+                + "VALUES (?, ?, ?) ON CONFLICT(nombre_usuario) DO NOTHING";
+
         try (Connection conexion = ConexionSQLite.obtenerConexion();
              PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+
             sentencia.setString(1, PROPIETARIO_LOCAL);
             sentencia.setString(2, hash);
+            sentencia.setString(3, LocalDateTime.now().toString());
+
             sentencia.executeUpdate();
         }
+
         int idPropietario = buscarPropietario();
+
         if (idPropietario == 0) {
             throw new SQLException("No se pudo preparar el propietario local de los huertos.");
         }
+
         return idPropietario;
     }
 

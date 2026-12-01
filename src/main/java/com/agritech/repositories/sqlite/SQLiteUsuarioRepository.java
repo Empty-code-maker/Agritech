@@ -1,5 +1,3 @@
-/** Implementa el repositorio de usuarios con SQLite. */
-
 package com.agritech.repositories.sqlite;
 
 import com.agritech.models.Usuario;
@@ -10,14 +8,14 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 public class SQLiteUsuarioRepository implements UsuarioRepository {
 
     @Override
     public Optional<Usuario> buscarPorNombreUsuario(String nombreUsuario) {
-
-        String sql = "SELECT id, nombre_usuario, password_hash "
+        String sql = "SELECT id, nombre_usuario, password_hash, fecha_alta "
                 + "FROM usuario WHERE nombre_usuario = ?";
 
         try (Connection conexion = ConexionSQLite.obtenerConexion();
@@ -26,13 +24,15 @@ public class SQLiteUsuarioRepository implements UsuarioRepository {
             sentencia.setString(1, nombreUsuario);
 
             try (ResultSet resultado = sentencia.executeQuery()) {
-
                 if (resultado.next()) {
+                    String fechaTexto = resultado.getString("fecha_alta");
+                    LocalDateTime fechaAlta = LocalDateTime.parse(fechaTexto);
 
                     Usuario usuario = new Usuario(
                             resultado.getInt("id"),
                             resultado.getString("nombre_usuario"),
-                            resultado.getString("password_hash")
+                            resultado.getString("password_hash"),
+                            fechaAlta
                     );
 
                     return Optional.of(usuario);
@@ -40,9 +40,7 @@ public class SQLiteUsuarioRepository implements UsuarioRepository {
             }
 
         } catch (SQLException excepcion) {
-            throw new RuntimeException(
-                    "Error al buscar el usuario en SQLite.", excepcion
-            );
+            throw new RuntimeException("Error al buscar el usuario en SQLite.", excepcion);
         }
 
         return Optional.empty();
@@ -50,9 +48,8 @@ public class SQLiteUsuarioRepository implements UsuarioRepository {
 
     @Override
     public void guardar(Usuario usuario) {
-
-        String sql = "INSERT INTO usuario (nombre_usuario, password_hash) "
-                + "VALUES (?, ?)";
+        String sql = "INSERT INTO usuario (nombre_usuario, password_hash, fecha_alta) "
+                + "VALUES (?, ?, ?)";
 
         try (Connection conexion = ConexionSQLite.obtenerConexion();
              PreparedStatement sentencia = conexion.prepareStatement(
@@ -60,6 +57,7 @@ public class SQLiteUsuarioRepository implements UsuarioRepository {
 
             sentencia.setString(1, usuario.getNombreUsuario());
             sentencia.setString(2, usuario.getPasswordHash());
+            sentencia.setString(3, usuario.getFechaAlta().toString());
 
             sentencia.executeUpdate();
 
@@ -70,9 +68,7 @@ public class SQLiteUsuarioRepository implements UsuarioRepository {
             }
 
         } catch (SQLException excepcion) {
-            throw new RuntimeException(
-                    "Error al guardar el usuario en SQLite.", excepcion
-            );
+            throw new RuntimeException("Error al guardar el usuario en SQLite.", excepcion);
         }
     }
 }

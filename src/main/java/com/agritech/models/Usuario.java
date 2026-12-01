@@ -3,16 +3,20 @@
 
 package com.agritech.models;
 
+import java.time.LocalDateTime;
+
 public class Usuario {
 
     private int id;
     private String nombreUsuario;
     private String passwordHash;
+    private LocalDateTime fechaAlta;
 
-    public Usuario(int id, String nombreUsuario, String passwordHash) {
+    public Usuario(int id, String nombreUsuario, String passwordHash, LocalDateTime fechaAlta) {
         this.id = id;
         this.nombreUsuario = nombreUsuario;
         this.passwordHash = passwordHash;
+        this.fechaAlta = fechaAlta;
     }
 
     public int getId() {
@@ -25,6 +29,10 @@ public class Usuario {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public LocalDateTime getFechaAlta() {
+        return fechaAlta;
     }
 
     public void setId(int id) {
