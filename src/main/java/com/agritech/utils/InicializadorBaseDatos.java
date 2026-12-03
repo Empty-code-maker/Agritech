@@ -70,7 +70,7 @@ public final class InicializadorBaseDatos {
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "nombre_usuario TEXT NOT NULL COLLATE NOCASE UNIQUE, "
                 + "password_hash TEXT NOT NULL, "
-                + "fecha_creacion_usuario TEXT NOT NULL"
+                + "fecha_alta TEXT NOT NULL DEFAULT '1970-01-01T00:00:00'"
                 + ")";
 
         try (Connection conexion = ConexionSQLite.obtenerConexion();
@@ -82,6 +82,14 @@ public final class InicializadorBaseDatos {
             sentencia.execute(crearTablaMedida);
             sentencia.execute(crearTablaAlerta);
             sentencia.execute(crearTablaUsuario);
+            sentencia.execute("CREATE TABLE IF NOT EXISTS favorito_huerto ("
+                    + "usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE, "
+                    + "huerto_id INTEGER NOT NULL REFERENCES huerto(id) ON DELETE CASCADE, "
+                    + "PRIMARY KEY(usuario_id, huerto_id))");
+            sentencia.execute("CREATE TABLE IF NOT EXISTS favorito_grafica ("
+                    + "usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE, "
+                    + "huerto_id INTEGER NOT NULL REFERENCES huerto(id) ON DELETE CASCADE, "
+                    + "grafica TEXT NOT NULL, PRIMARY KEY(usuario_id, huerto_id, grafica))");
             sentencia.execute("CREATE INDEX IF NOT EXISTS indice_medida_planta_fecha "
                     + "ON medida (planta_id, fecha_hora)");
             sentencia.execute("CREATE INDEX IF NOT EXISTS indice_alerta_planta_cierre "

@@ -5,6 +5,7 @@ import com.agritech.services.AlertasService;
 import com.agritech.services.MedidasService;
 import com.agritech.services.PlantasService;
 import com.agritech.services.RiegoService;
+import com.agritech.services.FavoritosService;
 import com.agritech.simulation.SimuladorSensor;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -34,6 +35,9 @@ public class PanelController {
     private final Runnable alVolverAHuertos;
     private final Consumer<Huerto> alAbrirHuerto;
     private final HistorialController controladorHistorial = new HistorialController();
+    private final FavoritosService favoritos = new FavoritosService();
+    private MonitorizacionController controladorMonitorizacion;
+    private List<Huerto> huertosDisponibles;
     private Parent dashboard;
     private Parent monitorizacion;
     private Parent historial;
@@ -52,6 +56,8 @@ public class PanelController {
     @FXML private TabPane pestanasHuerto;
     @FXML private Tab pestanaRiego;
     @FXML private Tab pestanaPlantas;
+    @FXML private javafx.scene.control.CheckBox huertoFavorito;
+    @FXML private javafx.scene.layout.VBox resumenFavoritos;
 
     public PanelController(Huerto huerto, PlantasService servicioPlantas,
             MedidasService servicioMedidas, AlertasService servicioAlertas,
@@ -69,10 +75,13 @@ public class PanelController {
     }
 
     public void inicializarPantalla(String nombre, List<Huerto> huertos) throws IOException {
+        huertosDisponibles = huertos;
         dashboard = cargarVista("dashboard", this);
-        MonitorizacionController controladorMonitorizacion = new MonitorizacionController();
+        controladorMonitorizacion = new MonitorizacionController();
         monitorizacion = cargarVista("monitorizacion", controladorMonitorizacion);
+        controladorMonitorizacion.configurar(huerto, huertos);
         historial = cargarVista("historial", controladorHistorial);
+        controladorHistorial.configurar(huertos, huerto, servicioMedidas);
 
         Parent riego = cargarVista("riego", controladorRiego);
         PlantaController controladorPlantas = new PlantaController(servicioPlantas,
@@ -83,6 +92,7 @@ public class PanelController {
         detallesHuerto.setText(String.format("%s · %s · %s m²", huerto.obtenerUbicacion(),
                 huerto.obtenerTipoUbicacion(), huerto.obtenerAreaTotalM2()));
         inicializarSelector(huertos);
+        inicializarFavoritos();
         pestanaRiego.setContent(riego);
         pestanaPlantas.setContent(plantas);
         pestanasHuerto.getSelectionModel().select(pestanaPlantas);
@@ -90,6 +100,70 @@ public class PanelController {
         controladorRiego.vincularResumen(cantidadPlantas, estadoRiego);
         controladorRiego.vincularMonitorizacion(controladorMonitorizacion);
         mostrarDashboard();
+    }
+
+    private void inicializarFavoritos() {
+        try {
+            huertoFavorito.setSelected(favoritos.huertoFavorito(
+                    huerto.obtenerIdUsuario(), huerto.obtenerId()));
+            huertoFavorito.setOnAction(e -> {
+                try {
+                    favoritos.marcarHuerto(
+                            huerto.obtenerIdUsuario(), huerto.obtenerId(), huertoFavorito.isSelected());
+                    actualizarResumenFavoritos();
+                } catch (SQLException excepcion) {
+                    mostrarErrorFavoritos(excepcion);
+                }
+            });
+            actualizarResumenFavoritos();
+        } catch (SQLException excepcion) {
+            mostrarErrorFavoritos(excepcion);
+        }
+    }
+
+    private void actualizarResumenFavoritos() {
+        resumenFavoritos.getChildren().clear();
+        Label tituloHuertos = new Label("Huertos favoritos");
+        tituloHuertos.getStyleClass().add("titulo-tarjeta-huerto");
+        resumenFavoritos.getChildren().add(tituloHuertos);
+
+        for (Huerto huertoFavorito : huertosDisponibles) {
+            try {
+                if (favoritos.huertoFavorito(
+                        huerto.obtenerIdUsuario(), huertoFavorito.obtenerId())) {
+                    javafx.scene.control.Button boton = new javafx.scene.control.Button(
+                            huertoFavorito.obtenerNombre());
+                    boton.setOnAction(evento -> alAbrirHuerto.accept(huertoFavorito));
+                    resumenFavoritos.getChildren().add(boton);
+                }
+            } catch (SQLException excepcion) {
+                mostrarErrorFavoritos(excepcion);
+            }
+        }
+
+        try {
+            Label tituloGraficas = new Label("Gráficas favoritas de este huerto");
+            tituloGraficas.getStyleClass().add("titulo-tarjeta-huerto");
+            resumenFavoritos.getChildren().add(tituloGraficas);
+
+            for (String nombreGrafica : favoritos.graficasFavoritas(
+                    huerto.obtenerIdUsuario(), huerto.obtenerId())) {
+                resumenFavoritos.getChildren().add(new Label(nombreGrafica));
+
+                if (controladorMonitorizacion != null) {
+                    resumenFavoritos.getChildren().add(
+                            controladorMonitorizacion.crearGraficaFavorita(
+                                    huerto.obtenerId(), nombreGrafica));
+                }
+            }
+        } catch (SQLException excepcion) {
+            mostrarErrorFavoritos(excepcion);
+        }
+    }
+
+    private void mostrarErrorFavoritos(Exception excepcion) {
+        new Alert(Alert.AlertType.ERROR,
+                "No se pudieron guardar los favoritos: " + excepcion.getMessage()).show();
     }
 
     private Parent cargarVista(String nombre, Object controlador) throws IOException {
@@ -127,16 +201,6 @@ public class PanelController {
 
     @FXML
     private void mostrarHistorial() {
-        try {
-            controladorHistorial.mostrarLecturas(servicioMedidas.listarPorHuerto(huerto.obtenerId()),
-                    servicioPlantas.obtenerPorHuerto(huerto.obtenerId()));
-        } catch (SQLException excepcion) {
-            controladorHistorial.mostrarError();
-            Alert alerta = new Alert(Alert.AlertType.ERROR, excepcion.getMessage());
-            alerta.initOwner(contenidoPanel.getScene().getWindow());
-            alerta.setHeaderText("No se pudo cargar el histórico.");
-            alerta.showAndWait();
-        }
         mostrarVista("Histórico", historial, botonHistorial);
     }
 

@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Vista del histórico de mediciones. -->
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-
-<TableView xmlns:fx="http://javafx.com/fxml/1" fx:id="tablaMedidas" styleClass="tabla-huerto">
-    <placeholder>
-        <Label fx:id="mensajeSinLecturas" text="Todavía no hay lecturas en este huerto." wrapText="true"/>
-    </placeholder>
-    <columns>
-        <TableColumn fx:id="columnaFecha" text="Fecha y hora" minWidth="144" prefWidth="180"/>
-        <TableColumn fx:id="columnaPlanta" text="Planta" minWidth="80" prefWidth="220"/>
-        <TableColumn fx:id="columnaHumedad" text="Humedad" minWidth="78" prefWidth="110"/>
-    </columns>
-</TableView>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="10" styleClass="tarjeta-huerto">
+    <Label text="Histórico de medidas" styleClass="titulo-tarjeta-huerto"/>
+    <Label text="Huerto"/><ComboBox fx:id="selectorHuerto" maxWidth="Infinity" promptText="Selecciona un huerto"/>
+    <TableView fx:id="tablaMedidas" styleClass="tabla-huerto" VBox.vgrow="ALWAYS">
+        <placeholder><Label fx:id="mensajeSinLecturas" text="Todavía no hay lecturas en este huerto." wrapText="true"/></placeholder>
+        <columns>
+            <TableColumn fx:id="columnaFecha" text="Fecha y hora" minWidth="144" prefWidth="180"/>
+            <TableColumn fx:id="columnaPlanta" text="Planta" minWidth="80" prefWidth="220"/>
+            <TableColumn fx:id="columnaHumedad" text="Humedad" minWidth="78" prefWidth="110"/>
+        </columns>
+    </TableView>
+</VBox>

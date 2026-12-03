@@ -59,6 +59,19 @@ CREATE TABLE IF NOT EXISTS alerta (
     motivo_cierre TEXT CHECK (motivo_cierre IN ('RECUPERADA', 'DESCARTADA') OR motivo_cierre IS NULL)
 );
 
+CREATE TABLE IF NOT EXISTS favorito_huerto (
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    huerto_id INTEGER NOT NULL REFERENCES huerto(id) ON DELETE CASCADE,
+    PRIMARY KEY (usuario_id, huerto_id)
+);
+
+CREATE TABLE IF NOT EXISTS favorito_grafica (
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    huerto_id INTEGER NOT NULL REFERENCES huerto(id) ON DELETE CASCADE,
+    grafica TEXT NOT NULL,
+    PRIMARY KEY (usuario_id, huerto_id, grafica)
+);
+
 CREATE INDEX IF NOT EXISTS indice_huerto_usuario ON huerto(usuario_id);
 CREATE INDEX IF NOT EXISTS indice_planta_huerto ON planta(huerto_id);
 CREATE INDEX IF NOT EXISTS indice_medida_planta_fecha ON medida(planta_id, fecha_hora);
