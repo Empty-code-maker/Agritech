@@ -6,6 +6,8 @@ import com.agritech.services.MedidasService;
 import com.agritech.services.PlantasService;
 import com.agritech.services.RiegoService;
 import com.agritech.services.FavoritosService;
+import com.agritech.services.HistorialService;
+import com.agritech.repositories.sqlite.SQLiteHistorialRepository;
 import com.agritech.simulation.SimuladorSensor;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -81,7 +83,8 @@ public class PanelController {
         monitorizacion = cargarVista("monitorizacion", controladorMonitorizacion);
         controladorMonitorizacion.configurar(huerto, huertos);
         historial = cargarVista("historial", controladorHistorial);
-        controladorHistorial.configurar(huertos, huerto, servicioMedidas);
+        controladorHistorial.configurar(huertos, huerto,
+                new HistorialService(new SQLiteHistorialRepository()));
 
         Parent riego = cargarVista("riego", controladorRiego);
         PlantaController controladorPlantas = new PlantaController(servicioPlantas,
@@ -201,6 +204,7 @@ public class PanelController {
 
     @FXML
     private void mostrarHistorial() {
+        controladorHistorial.refrescar();
         mostrarVista("Histórico", historial, botonHistorial);
     }
 

@@ -116,21 +116,33 @@ public class SQLiteRiegoRepository implements RiegoRepository {
                 + "fecha_hora_ultimo_cambio = "
                 + "excluded.fecha_hora_ultimo_cambio";
 
-        try (Connection conexion = ConexionSQLite.obtenerConexion();
-             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+        try (Connection conexion = ConexionSQLite.obtenerConexion()) {
+            conexion.setAutoCommit(false);
+            try {
+                try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+                    sentencia.setInt(1, idHuerto);
+                    sentencia.setInt(2, estado.estaActivo() ? 1 : 0);
+                    sentencia.setString(3, estado.obtenerModo());
 
-            sentencia.setInt(1, idHuerto);
-            sentencia.setInt(2, estado.estaActivo() ? 1 : 0);
-            sentencia.setString(3, estado.obtenerModo());
-
-            // Convertir la fecha a texto si existe
-            LocalDateTime fecha = estado.obtenerFechaHoraUltimoCambio();
-
-            sentencia.setString(4,
-                    fecha == null ? null : fecha.toString());
-
-            // Ejecutar la inserción o actualización
-            sentencia.executeUpdate();
+                    LocalDateTime fecha = estado.obtenerFechaHoraUltimoCambio();
+                    sentencia.setString(4, fecha == null ? null : fecha.toString());
+                    sentencia.executeUpdate();
+                }
+                String etiquetaEstado = estado.estaActivo() ? "ACTIVADO" : "DESACTIVADO";
+                String tipo = estado.estaActivo() ? "RIEGO_ACTIVADO" : "RIEGO_DESACTIVADO";
+                LocalDateTime fechaEvento = estado.obtenerFechaHoraUltimoCambio() == null
+                        ? LocalDateTime.now() : estado.obtenerFechaHoraUltimoCambio();
+                SQLiteHistorialRepository.registrar(conexion, idHuerto, null, null, null,
+                        tipo, "Estado de riego " + etiquetaEstado.toLowerCase(java.util.Locale.ROOT)
+                                + " (modo " + estado.obtenerModo() + ")", etiquetaEstado,
+                        fechaEvento);
+                conexion.commit();
+            } catch (SQLException | RuntimeException error) {
+                conexion.rollback();
+                throw error;
+            } finally {
+                conexion.setAutoCommit(true);
+            }
         }
     }
 

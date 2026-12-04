@@ -1,12 +1,8 @@
 package com.agritech.controllers;
 
-import com.agritech.models.Medida;
 import com.agritech.models.Huerto;
-import com.agritech.models.Planta;
-import com.agritech.repositories.sqlite.SQLitePlantasDelHuertoRepository;
-import com.agritech.services.MedidasService;
-import com.agritech.services.PlantasService;
-import javafx.beans.property.ReadOnlyDoubleWrapper;
+import com.agritech.models.HistorialEvento;
+import com.agritech.services.HistorialService;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
@@ -18,51 +14,46 @@ import javafx.scene.control.TableView;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-/** Presenta las mediciones guardadas para las plantas del huerto activo. */
+/** Presenta los eventos de actividad guardados para el huerto seleccionado. */
 public final class HistorialController {
     private static final DateTimeFormatter FORMATO_FECHA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
-    private final Map<Integer, String> nombresPlantas = new HashMap<>();
-
-    @FXML private TableView<Medida> tablaMedidas;
-    @FXML private TableColumn<Medida, LocalDateTime> columnaFecha;
-    @FXML private TableColumn<Medida, String> columnaPlanta;
-    @FXML private TableColumn<Medida, Number> columnaHumedad;
+    @FXML private TableView<HistorialEvento> tablaHistorial;
+    @FXML private TableColumn<HistorialEvento, LocalDateTime> columnaFecha;
+    @FXML private TableColumn<HistorialEvento, String> columnaTipo;
+    @FXML private TableColumn<HistorialEvento, String> columnaPlanta;
+    @FXML private TableColumn<HistorialEvento, String> columnaDescripcion;
+    @FXML private TableColumn<HistorialEvento, String> columnaEstadoRiego;
     @FXML private Label mensajeSinLecturas;
     @FXML private ComboBox<Huerto> selectorHuerto;
-    private MedidasService servicioMedidas;
+    private HistorialService servicioHistorial;
 
     @FXML
     private void initialize() {
-        tablaMedidas.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        tablaHistorial.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         columnaFecha.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(
                 fila.getValue().obtenerFechaHora()));
-        columnaFecha.setCellFactory(columna -> new TableCell<Medida, LocalDateTime>() {
+        columnaFecha.setCellFactory(columna -> new TableCell<HistorialEvento, LocalDateTime>() {
             @Override
             protected void updateItem(LocalDateTime fecha, boolean vacia) {
                 super.updateItem(fecha, vacia);
                 setText(vacia || fecha == null ? null : FORMATO_FECHA.format(fecha));
             }
         });
+        columnaTipo.setCellValueFactory(fila -> new ReadOnlyStringWrapper(
+                etiquetaTipo(fila.getValue().obtenerTipoEvento())));
         columnaPlanta.setCellValueFactory(fila -> new ReadOnlyStringWrapper(
-                nombresPlantas.getOrDefault(fila.getValue().obtenerIdPlanta(), "—")));
-        columnaHumedad.setCellValueFactory(fila -> new ReadOnlyDoubleWrapper(
-                fila.getValue().obtenerHumedadSuelo()));
-        columnaHumedad.setCellFactory(columna -> new TableCell<Medida, Number>() {
-            @Override
-            protected void updateItem(Number humedad, boolean vacia) {
-                super.updateItem(humedad, vacia);
-                setText(vacia || humedad == null ? null : String.format("%.1f %%", humedad.doubleValue()));
-            }
-        });
+                valorOTraVez(fila.getValue().obtenerNombrePlanta(), "—")));
+        columnaDescripcion.setCellValueFactory(fila -> new ReadOnlyStringWrapper(
+                fila.getValue().obtenerDescripcion()));
+        columnaEstadoRiego.setCellValueFactory(fila -> new ReadOnlyStringWrapper(
+                valorOTraVez(fila.getValue().obtenerEstadoRiego(), "—")));
     }
 
-    public void configurar(List<Huerto> huertos, Huerto actual, MedidasService medidas) {
-        servicioMedidas = medidas;
+    public void configurar(List<Huerto> huertos, Huerto actual, HistorialService historial) {
+        servicioHistorial = historial;
         selectorHuerto.getItems().setAll(huertos);
         selectorHuerto.getSelectionModel().select(actual);
         selectorHuerto.setOnAction(evento -> cargarSeleccionado());
@@ -71,32 +62,49 @@ public final class HistorialController {
 
     private void cargarSeleccionado() {
         Huerto huerto = selectorHuerto.getValue();
-        if (huerto == null || servicioMedidas == null) {
+        if (huerto == null || servicioHistorial == null) {
             return;
         }
 
         try {
-            List<Medida> lecturas = servicioMedidas.listarPorHuerto(huerto.obtenerId());
-            List<Planta> plantas = new PlantasService(
-                    new SQLitePlantasDelHuertoRepository(huerto.obtenerId())).obtenerPlantas();
-            mostrarLecturas(lecturas, plantas);
+            mostrarEventos(servicioHistorial.listarPorHuerto(huerto.obtenerId()));
         } catch (Exception excepcion) {
             mostrarError();
         }
     }
 
-    public void mostrarLecturas(List<Medida> lecturas, List<Planta> plantas) {
-        nombresPlantas.clear();
-        for (Planta planta : plantas) {
-            nombresPlantas.put(planta.obtenerId(), planta.obtenerNombre());
-        }
-        mensajeSinLecturas.setText("Todavía no hay lecturas en este huerto.");
-        tablaMedidas.getItems().setAll(lecturas);
-        tablaMedidas.sort();
+    public void refrescar() {
+        cargarSeleccionado();
+    }
+
+    private void mostrarEventos(List<HistorialEvento> eventos) {
+        mensajeSinLecturas.setText("Todavía no hay actividad registrada en este huerto.");
+        tablaHistorial.getItems().setAll(eventos);
+        tablaHistorial.sort();
     }
 
     public void mostrarError() {
-        tablaMedidas.getItems().clear();
+        tablaHistorial.getItems().clear();
         mensajeSinLecturas.setText("No se pudo cargar el histórico.");
+    }
+
+    private static String valorOTraVez(String valor, String alternativo) {
+        return valor == null || valor.trim().isEmpty() ? alternativo : valor;
+    }
+
+    private static String etiquetaTipo(String tipo) {
+        if (tipo == null) return "Actividad";
+        switch (tipo) {
+            case "MEDIDA": return "Medición";
+            case "ALERTA_CREADA": return "Alerta creada";
+            case "ALERTA_CERRADA": return "Alerta cerrada";
+            case "PLANTA_CREADA": return "Planta añadida";
+            case "PLANTA_ACTUALIZADA": return "Planta actualizada";
+            case "HUERTO_CREADO": return "Huerto creado";
+            case "HUERTO_ACTUALIZADO": return "Huerto actualizado";
+            case "RIEGO_ACTIVADO": return "Riego activado";
+            case "RIEGO_DESACTIVADO": return "Riego desactivado";
+            default: return tipo.replace('_', ' ');
+        }
     }
 }

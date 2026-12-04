@@ -84,6 +84,10 @@ public class SQLiteHuertosRepository implements HuertosRepository {
                     }
                 }
 
+                SQLiteHistorialRepository.registrar(conexion, idHuerto, null, null, null,
+                        "HUERTO_CREADO", "Huerto registrado: " + huerto.obtenerNombre(),
+                        "DESACTIVADO", huerto.obtenerFechaAlta());
+
                 // Confirmamos ambas operaciones
                 conexion.commit();
 
