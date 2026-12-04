@@ -15,6 +15,7 @@ import com.agritech.services.HuertosService;
 import com.agritech.services.MedidasService;
 import com.agritech.services.RiegoService;
 import com.agritech.utils.BaseDatosHuertos;
+import com.agritech.utils.DatosDemoGraficas;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -44,7 +45,7 @@ public class AplicacionAgriTech extends Application {
                 servicioAutenticacion);
 
         FXMLLoader cargador = new FXMLLoader(
-                AplicacionAgriTech.class.getResource("/fxml/main.fxml"));
+            AplicacionAgriTech.class.getResource("/fxml/main.fxml"));
         cargador.setController(controlador);
         Parent portada = cargador.load();
 
@@ -67,7 +68,15 @@ public class AplicacionAgriTech extends Application {
             BaseDatosHuertos.inicializar();
             System.out.println("Base de datos SQLite inicializada en: "
                     + ConexionSQLite.obtenerArchivoBaseDatos().getAbsolutePath());
-             return;
+            return;
+        }
+
+        if (argumentos.length == 1 && "--cargar-datos-demo".equals(argumentos[0])) {
+            BaseDatosHuertos.inicializar();
+            DatosDemoGraficas.cargar();
+            System.out.println("Datos de demostración cargados en: "
+                    + ConexionSQLite.obtenerArchivoBaseDatos().getAbsolutePath());
+            return;
         }
         launch(argumentos);
     }

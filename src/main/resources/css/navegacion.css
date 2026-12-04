@@ -64,6 +64,15 @@
     -fx-background-color: #f3f6f1;
 }
 
+.dashboard-scroll, .dashboard-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.dashboard-scroll {
+    -fx-padding: 0;
+    -fx-fit-to-width: true;
+}
+
 .titulo-seccion {
     -fx-font-size: 26px;
     -fx-font-weight: bold;

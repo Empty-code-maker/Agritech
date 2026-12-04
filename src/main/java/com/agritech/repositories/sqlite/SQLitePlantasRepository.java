@@ -241,6 +241,14 @@ public class SQLitePlantasRepository implements PlantasRepository {
                     sentencia.executeUpdate();
                 }
 
+                Integer idHuerto = planta.obtenerIdHuerto();
+                if (idHuerto == null) {
+                    idHuerto = SQLiteHistorialRepository.obtenerHuertoDePlanta(conexion, id);
+                }
+                SQLiteHistorialRepository.registrar(conexion, idHuerto, id, null, null,
+                        "PLANTA_CREADA", "Planta registrada: " + planta.obtenerNombre().trim(),
+                        null, fechaAlta);
+
                 // Confirmamos ambas inserciones
                 conexion.commit();
 
@@ -374,6 +382,18 @@ public class SQLitePlantasRepository implements PlantasRepository {
                         sentencia.executeUpdate();
                     }
                 }
+
+                Integer idHuerto = planta.obtenerIdHuerto();
+                if (idHuerto == null) {
+                    idHuerto = SQLiteHistorialRepository.obtenerHuertoDePlanta(
+                            conexion, planta.obtenerId());
+                }
+                SQLiteHistorialRepository.registrar(conexion, idHuerto, planta.obtenerId(),
+                        null, null, "PLANTA_ACTUALIZADA",
+                        "Planta actualizada: " + planta.obtenerNombre().trim()
+                                + "; umbral mínimo " + planta.obtenerUmbral()
+                                .obtenerHumedadSueloMinima() + " %",
+                        null, LocalDateTime.now());
 
                 // Confirmamos los cambios
                 conexion.commit();
