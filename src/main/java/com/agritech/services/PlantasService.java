@@ -93,7 +93,9 @@ public class PlantasService {
     public void actualizarPlanta(Planta planta, String nombre, double humedadMinima) throws SQLException {
         validar(nombre, humedadMinima);
         UmbralPlanta umbral = new UmbralPlanta(planta.obtenerId(), humedadMinima);
-        repositorioPlantas.actualizar(new Planta(planta.obtenerId(), nombre.trim(), umbral));
+        repositorioPlantas.actualizar(new Planta(planta.obtenerId(), nombre.trim(), umbral,
+                planta.obtenerIdHuerto(), planta.obtenerAreaM2(), planta.obtenerEspecie(),
+                planta.obtenerUbicacionZona(), planta.obtenerFechaAlta()));
     }
 
     private void validar(String nombre, double humedadMinima) {

@@ -2,6 +2,7 @@ package com.agritech.services;
 
 import com.agritech.models.Huerto;
 import com.agritech.repositories.sqlite.ConexionSQLite;
+import com.agritech.repositories.sqlite.SQLiteHistorialRepository;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.Connection;
@@ -56,6 +57,9 @@ public final class GestionHuertosLocales {
             if (sentencia.executeUpdate() != 1) {
                 throw new SQLException("No se encontró el huerto que se quiere renombrar.");
             }
+            SQLiteHistorialRepository.registrar(conexion, idHuerto, null, null, null,
+                    "HUERTO_ACTUALIZADO", "Nombre del huerto actualizado a: " + nombre,
+                    null, LocalDateTime.now());
         }
     }
 

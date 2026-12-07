@@ -70,4 +70,7 @@ public final class Huerto {
     public LocalDateTime obtenerFechaAlta() {
         return fechaAlta;
     }
+
+    @Override
+    public String toString() { return nombre; }
 }

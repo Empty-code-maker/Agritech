@@ -1,22 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Vista del panel principal. -->
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:id="vistaDashboard" spacing="16" styleClass="tarjeta-huerto">
-    <VBox spacing="4">
-        <Label fx:id="nombreHuerto" wrapText="true" styleClass="titulo-tarjeta-huerto"/>
-        <Label fx:id="detallesHuerto" wrapText="true"/>
-    </VBox>
-    <HBox spacing="12">
-        <VBox spacing="4" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="dato-huerto">
-            <Label text="Plantas"/>
-            <Label fx:id="cantidadPlantas" styleClass="valor-huerto"/>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1" fitToWidth="true" hbarPolicy="NEVER"
+            vbarPolicy="AS_NEEDED" styleClass="dashboard-scroll">
+    <content>
+        <VBox fx:id="vistaDashboard" spacing="16" styleClass="tarjeta-huerto">
+            <VBox spacing="4">
+                <Label fx:id="nombreHuerto" wrapText="true" styleClass="titulo-tarjeta-huerto"/>
+                <Label fx:id="detallesHuerto" wrapText="true"/>
+            </VBox>
+            <HBox spacing="12">
+                <VBox spacing="4" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="dato-huerto">
+                    <Label text="Plantas"/>
+                    <Label fx:id="cantidadPlantas" styleClass="valor-huerto"/>
+                </VBox>
+                <VBox spacing="4" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="dato-huerto">
+                    <Label text="Riego"/>
+                    <Label fx:id="estadoRiego" wrapText="true" styleClass="valor-huerto"/>
+                </VBox>
+            </HBox>
+            <CheckBox fx:id="huertoFavorito" text="Mostrar este huerto entre mis favoritos del dashboard"/>
+            <VBox fx:id="resumenFavoritos" spacing="8"/>
         </VBox>
-        <VBox spacing="4" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="dato-huerto">
-            <Label text="Riego"/>
-            <Label fx:id="estadoRiego" wrapText="true" styleClass="valor-huerto"/>
-        </VBox>
-    </HBox>
-</VBox>
+    </content>
+</ScrollPane>
