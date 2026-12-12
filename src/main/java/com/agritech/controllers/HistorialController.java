@@ -11,6 +11,13 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.stage.FileChooser;
+
+import java.io.File;
+import java.io.IOException;
+import java.sql.SQLException;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,10 +35,15 @@ public final class HistorialController {
     @FXML private TableColumn<HistorialEvento, String> columnaEstadoRiego;
     @FXML private Label mensajeSinLecturas;
     @FXML private ComboBox<Huerto> selectorHuerto;
+    @FXML private Button botonExportar;
+    @FXML private Button botonImportar;
     private HistorialService servicioHistorial;
 
     @FXML
     private void initialize() {
+        // Conectamos los botones con sus acciones.
+        botonExportar.setOnAction(evento -> exportarHistorial());
+        botonImportar.setOnAction(evento -> importarHistorial());
         tablaHistorial.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         columnaFecha.setCellValueFactory(fila -> new ReadOnlyObjectWrapper<>(
                 fila.getValue().obtenerFechaHora()));
@@ -77,6 +89,71 @@ public final class HistorialController {
         cargarSeleccionado();
     }
 
+    @FXML
+    private void exportarHistorial() {
+        Huerto huerto = selectorHuerto.getValue();
+        if (huerto == null) {
+            mostrarAviso(Alert.AlertType.WARNING, "Selecciona un huerto para exportar.");
+            return;
+        }
+
+        FileChooser selector = crearSelectorCsv("Exportar historial");
+        selector.setInitialFileName("historial-huerto-" + huerto.obtenerId() + ".csv");
+        File archivo = selector.showSaveDialog(tablaHistorial.getScene().getWindow());
+        if (archivo == null) {
+            return; // El usuario ha cancelado la selección.
+        }
+
+        try {
+            servicioHistorial.exportarCsv(huerto.obtenerId(), archivo.toPath());
+            mostrarAviso(Alert.AlertType.INFORMATION,
+                    "Historial exportado a " + archivo.getAbsolutePath());
+        } catch (IOException | SQLException error) {
+            mostrarAviso(Alert.AlertType.ERROR,
+                    "No se pudo exportar el historial.\n" + error.getMessage());
+        }
+    }
+
+    @FXML
+    private void importarHistorial() {
+        Huerto huerto = selectorHuerto.getValue();
+        if (huerto == null) {
+            mostrarAviso(Alert.AlertType.WARNING, "Selecciona un huerto para importar.");
+            return;
+        }
+
+        FileChooser selector = crearSelectorCsv("Importar historial");
+        File archivo = selector.showOpenDialog(tablaHistorial.getScene().getWindow());
+        if (archivo == null) {
+            return;
+        }
+
+        try {
+            int cantidad = servicioHistorial.importarCsv(huerto.obtenerId(), archivo.toPath());
+            refrescar(); // La tabla se actualiza después de guardar el lote.
+            mostrarAviso(Alert.AlertType.INFORMATION, "Eventos importados: " + cantidad);
+        } catch (IOException | SQLException error) {
+            mostrarAviso(Alert.AlertType.ERROR,
+                    "No se pudo importar el historial.\n" + error.getMessage());
+        }
+    }
+
+    private FileChooser crearSelectorCsv(String titulo) {
+        FileChooser selector = new FileChooser();
+        selector.setTitle(titulo);
+        selector.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Archivos CSV (*.csv)", "*.csv"));
+        return selector;
+    }
+
+    private void mostrarAviso(Alert.AlertType tipo, String mensaje) {
+        Alert aviso = new Alert(tipo);
+        aviso.initOwner(tablaHistorial.getScene().getWindow());
+        aviso.setTitle("Historial");
+        aviso.setHeaderText(null);
+        aviso.setContentText(mensaje);
+        aviso.showAndWait();
+    }
     private void mostrarEventos(List<HistorialEvento> eventos) {
         mensajeSinLecturas.setText("Todavía no hay actividad registrada en este huerto.");
         tablaHistorial.getItems().setAll(eventos);
