@@ -225,6 +225,18 @@ public class PanelController {
         contenidoPanel.getChildren().setAll(informes);
     }
 
+    public Huerto obtenerHuerto() {
+        return huerto;
+    }
+
+    public PlantasService obtenerServicioPlantas() {
+        return servicioPlantas;
+    }
+
+    public MedidasService obtenerServicioMedidas() {
+        return servicioMedidas;
+    }
+
     public void volverDesdeInformes() {
         mostrarDashboard();
     }
