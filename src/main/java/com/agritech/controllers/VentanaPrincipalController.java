@@ -222,16 +222,24 @@ public class VentanaPrincipalController {
 
     @FXML
     private void abrirInformes() {
+        if (controladorPanel == null) {
+            return;
+        }
+
         try {
-            FXMLLoader cargador = new FXMLLoader(getClass().getResource("/fxml/informes.fxml"));
-            cargador.setController(new InformesController(this::volverDesdeInformes));
+            FXMLLoader cargador = new FXMLLoader(
+                    getClass().getResource("/fxml/informes.fxml"));
+
+            cargador.setController(new InformesController(
+                    controladorPanel.obtenerHuerto(),
+                    controladorPanel.obtenerServicioPlantas(),
+                    controladorPanel.obtenerServicioMedidas(),
+                    this::volverDesdeInformes
+            ));
+
             Parent informes = cargador.load();
-            if (controladorPanel == null) {
-                mostrarPaginaPublica(informes, "PDF");
-            } else {
-                // Dentro de la sesión se mantienen la cabecera y el menú lateral del huerto.
-                controladorPanel.mostrarInformes(informes);
-            }
+            controladorPanel.mostrarInformes(informes);
+
         } catch (IOException excepcion) {
             mostrarError("No se pudo abrir Informes.", excepcion);
         }
